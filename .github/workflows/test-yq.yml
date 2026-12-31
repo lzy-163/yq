@@ -14,7 +14,10 @@ jobs:
           cmd: yq eval '.a' examples/data1.yaml
       - name: Write inplace test
         id: lookupSdkVersion
-        uses: mikefarah/yq@master
-        options: --user 1001
-        with:
-          cmd: yq eval -i '.a.b = 5' examples/data1.yaml
+        run: |
+          docker build --tag yq-test-action https://github.com/mikefarah/yq.git#master
+          docker run --rm --user 1001 \
+            --volume "$GITHUB_WORKSPACE:/workdir" \
+            --workdir /workdir \
+            --entrypoint yq \
+            yq-test-action eval -i '.a.b = 5' examples/data1.yaml
